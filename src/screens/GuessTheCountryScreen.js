@@ -5,7 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 // import dari class Data.js
 import { countryList, objectImageList, objectNameList } from '../../data/Data'
 
-const GuessTheCountryScreen = () => {
+const GuessTheCountryScreen = (props) => {
+
+  const { navigation } = props;
 
   // useState buat jawaban
   const [answer, setAnswer] = useState('');
@@ -15,6 +17,9 @@ const GuessTheCountryScreen = () => {
 
   // useState untuk cek jawaban
   const [result, setResult] = useState('');
+
+  // useState untuk score
+  const [score, setScore] = useState(0)
 
 
   // function untuk randomIndex
@@ -27,6 +32,7 @@ const GuessTheCountryScreen = () => {
   const checkAnswer = () => {
     if (answer.toLowerCase() === countryList[index]) {
       setResult('true');
+      setScore(score + 10)
     } else {
       setResult('false');
     }
@@ -41,8 +47,19 @@ const GuessTheCountryScreen = () => {
 
   // biar function randomIndex jalan
   useEffect(() => {
-    randomIndex();
+    const homePage = navigation.addListener('focus', () => {
+      randomIndex();
+      setScore(0);
+    })
   }, []);
+
+  useEffect(() => {
+    if (score === 50) {
+      navigation.navigate('Win')
+    }
+  }, [score]);
+
+
 
 
   return (
@@ -115,6 +132,27 @@ const GuessTheCountryScreen = () => {
           </TouchableOpacity>
         </View>
         <Text>{result}</Text>
+
+
+        <View
+          style={{
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 16
+          }}>
+          <View
+            style={{
+              borderWidth: 1,
+              padding: 8,
+              alignItems: 'center',
+              backgroundColor: 'mistyrose',
+              borderRadius: 20
+            }}>
+            <Text>Score : {score}</Text>
+          </View>
+        </View>
+
+
       </View>
     </SafeAreaView>
   );
